@@ -20,5 +20,5 @@
     "husqvarna-automower-ble==1.7.5",
     "gardena-bluetooth>=3.1.0"
   ],
-  "version": "2.4.3"
+  "version": "2.4.4"
 }
