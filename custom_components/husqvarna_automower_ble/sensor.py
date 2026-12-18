@@ -148,38 +148,29 @@ class HusqvarnaAutomowerBleSensor(HusqvarnaAutomowerBleDescriptorEntity, SensorE
     @override
     def native_value(self) -> str | datetime | int | None:
         """Return the state of the sensor."""
-        try:
-            key = self.entity_description.key
-            # Check if key exists in coordinator data
-            if key not in self.coordinator.data:
-                LOGGER.debug("Key '%s' not found in coordinator data", key)
-                return None
-            value = self.coordinator.data[key]
-
-            if key == "mode":
-                value = ModeOfOperation(value).name
-            elif key == "state":
-                value = MowerState(value).name
-            elif key == "activity":
-                value = MowerActivity(value).name
-            elif key == "error":
-                value = ErrorCodes(value).name
-            elif key == "next_start_time" and value is not None:
-                # Ensure value is a datetime object for TIMESTAMP device class
-                if isinstance(value, datetime):
-                    value = dt_util.as_local(value)
-                else:
-                    LOGGER.warning(
-                        "Expected datetime for next_start_time, got %s", type(value)
-                    )
-                    value = None
-
-            return value
-        except Exception as e:
-            LOGGER.error(
-                "Error processing state for sensor %s: %s",
-                self.entity_description.key,
-                e,
-                exc_info=True,
-            )
+        key = self.entity_description.key
+        # Check if key exists in coordinator data
+        if key not in self.coordinator.data:
+            LOGGER.debug("Key '%s' not found in coordinator data", key)
             return None
+
+        value = self.coordinator.data[key]
+        if key == "mode" and value is not None:
+            value = value.name
+        elif key == "state" and value is not None:
+            value = value.name
+        elif key == "activity" and value is not None:
+            value = value.name
+        elif key == "error" and value is not None:
+            value = value.name
+        elif key == "next_start_time" and value is not None:
+            # Ensure value is a datetime object for TIMESTAMP device class
+            if isinstance(value, datetime):
+                value = dt_util.as_local(value)
+            else:
+                LOGGER.warning(
+                    "Expected datetime for next_start_time, got %s", type(value)
+                )
+                value = None
+
+        return value

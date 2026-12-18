@@ -60,12 +60,7 @@ class HusqvarnaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def _get_dynamic_update_interval(self, data: dict[str, Any]) -> timedelta:
         """Return poll interval based on mower activity and next start time."""
         activity = data.get("activity")
-        try:
-            mower_activity = MowerActivity(activity)
-        except (ValueError, TypeError):
-            mower_activity = None
-
-        if mower_activity in (
+        if activity in (
             MowerActivity.MOWING,
             MowerActivity.GOING_OUT,
             MowerActivity.GOING_HOME,

@@ -54,34 +54,10 @@ class HusqvarnaAutomowerBleBinarySensor(
     @override
     def is_on(self) -> bool | None:
         """Return the state of the binary sensor."""
-        try:
-            key = self.entity_description.key
-            # Check if key exists in coordinator data
-            if key not in self.coordinator.data:
-                LOGGER.debug("Key '%s' not found in coordinator data", key)
-                return None
-
-            value = self.coordinator.data[key]
-
-            # Convert to boolean if not already
-            if isinstance(value, bool):
-                return value
-            elif isinstance(value, (int, str)):
-                return bool(value)
-            else:
-                LOGGER.warning(
-                    "Unexpected value type for binary sensor %s: %s (%s)",
-                    key,
-                    value,
-                    type(value),
-                )
-                return None
-
-        except Exception as e:
-            LOGGER.error(
-                "Error processing state for binary sensor %s: %s",
-                self.entity_description.key,
-                e,
-                exc_info=True,
-            )
+        key = self.entity_description.key
+        # Check if key exists in coordinator data
+        if key not in self.coordinator.data:
+            LOGGER.debug("Key '%s' not found in coordinator data", key)
             return None
+
+        return self.coordinator.data[key]
