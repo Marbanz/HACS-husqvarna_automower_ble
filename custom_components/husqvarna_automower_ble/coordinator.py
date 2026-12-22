@@ -1,17 +1,14 @@
 """Provides the DataUpdateCoordinator."""
 
-from __future__ import annotations
-
 import asyncio
 from datetime import datetime, timedelta
 import logging
-from typing import Any
-from typing import TYPE_CHECKING, override
+from typing import TYPE_CHECKING, Any, override
 
-from husqvarna_automower_ble.mower import Mower
-from husqvarna_automower_ble.protocol import MowerActivity, ResponseResult
 from bleak.exc import BleakError
 from bleak_retry_connector import close_stale_connections_by_address
+from husqvarna_automower_ble.mower import Mower
+from husqvarna_automower_ble.protocol import MowerActivity, ResponseResult
 
 from homeassistant.components import bluetooth
 from homeassistant.core import HomeAssistant
@@ -146,6 +143,11 @@ class HusqvarnaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 data["error"] = await self.mower.mower_error()
                 data["next_start_time"] = await self.mower.mower_next_start_time()
 
+                # The library disconnects and returns None when the mower
+                # doesn't respond, so don't treat that as a successful update.
+                if not self.mower.is_connected():
+                    raise BleakError("Mower disconnected while polling")
+
                 # Fetch mower statistics with error handling
                 try:
                     stats = await self.mower.mower_statistics()
@@ -176,7 +178,11 @@ class HusqvarnaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 raise UpdateFailed("Unexpected error fetching data") from ex
             finally:
                 # Ensure the mower is disconnected after polling
-                await self.mower.disconnect()
+                try:
+                    await self.mower.disconnect()
+                except (BleakError, TimeoutError) as err:
+                    # Don't discard the data that was already fetched
+                    LOGGER.debug("Failed to disconnect after polling: %s", err)
 
         return data
 

@@ -1,26 +1,24 @@
 """Config flow for Husqvarna Bluetooth integration."""
 
-from __future__ import annotations
-
-import logging
 from collections.abc import Mapping
+import logging
 import random
 import re
 from typing import Any, override
 
-from husqvarna_automower_ble.mower import Mower
-from husqvarna_automower_ble.protocol import ResponseResult
 from bleak.exc import BleakError
 from bleak_retry_connector import get_device
 from gardena_bluetooth.const import ScanService
 from gardena_bluetooth.parse import ManufacturerData, ProductType
+from husqvarna_automower_ble.mower import Mower
+from husqvarna_automower_ble.protocol import ResponseResult
 import probatio
 
 from homeassistant.components import bluetooth
 from homeassistant.components.bluetooth import BluetoothServiceInfo
 from homeassistant.config_entries import SOURCE_BLUETOOTH, ConfigFlow, ConfigFlowResult
 
-from .const import DOMAIN, CONF_ADDRESS, CONF_CLIENT_ID, CONF_PIN
+from .const import CONF_ADDRESS, CONF_CLIENT_ID, CONF_PIN, DOMAIN
 
 LOGGER = logging.getLogger(__name__)
 
@@ -47,7 +45,7 @@ def _is_valid_bluetooth_address(address: str) -> bool:
 
     # Bluetooth addresses are 6 groups of 2 hex digits separated by colons
     # Format: XX:XX:XX:XX:XX:XX (case insensitive)
-    bluetooth_pattern = r"^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$"
+    bluetooth_pattern = r"^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$"
     return bool(re.match(bluetooth_pattern, address))
 
 
@@ -55,7 +53,7 @@ def _pin_valid(pin: str) -> bool:
     """Check if the pin is valid."""
     try:
         int(pin)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return False
     return True
 
@@ -201,7 +199,7 @@ class HusqvarnaAutomowerBleConfigFlow(ConfigFlow, domain=DOMAIN):
             LOGGER.debug("Failed to read the device info of %s", self.address)
             return None
 
-        title = manufacturer + " " + device_type  # type: ignore
+        title = manufacturer + " " + device_type
 
         LOGGER.debug("Found device: %s", title)
 
@@ -257,7 +255,7 @@ class HusqvarnaAutomowerBleConfigFlow(ConfigFlow, domain=DOMAIN):
 
             response_result = await mower.connect(device)
             await mower.disconnect()
-        except (TimeoutError, BleakError):
+        except TimeoutError, BleakError:
             return self.async_abort(reason="cannot_connect")
         else:
             if response_result is not ResponseResult.OK:
@@ -314,7 +312,7 @@ class HusqvarnaAutomowerBleConfigFlow(ConfigFlow, domain=DOMAIN):
         self.mower_name = reauth_entry.title
         self.pin = reauth_entry.data.get(CONF_PIN, "")
 
-        self.context["title_placeholders"] = {  # type: ignore
+        self.context["title_placeholders"] = {
             "name": self.mower_name,
             "address": self.address,
         }
@@ -339,9 +337,7 @@ class HusqvarnaAutomowerBleConfigFlow(ConfigFlow, domain=DOMAIN):
                 ) or await get_device(self.address)
 
                 mower = Mower(
-                    reauth_entry.data[CONF_CLIENT_ID],
-                    self.address,
-                    int(self.pin),  # type: ignore
+                    reauth_entry.data[CONF_CLIENT_ID], self.address, int(self.pin)
                 )
 
                 response_result = await mower.connect(device)
