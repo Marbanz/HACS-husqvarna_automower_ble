@@ -1,22 +1,20 @@
 """The Husqvarna Autoconnect Bluetooth lawn mower platform."""
 
-from __future__ import annotations
-
 import asyncio
 import logging
 from typing import override
 
 from husqvarna_automower_ble.protocol import MowerActivity, MowerState
 
-from homeassistant.components.lawn_mower import (
-    LawnMowerActivity,  # type: ignore
-    LawnMowerEntity,
-    LawnMowerEntityFeature,  # type: ignore
-)
 from homeassistant.components import persistent_notification
+from homeassistant.components.lawn_mower import (
+    LawnMowerActivity,
+    LawnMowerEntity,
+    LawnMowerEntityFeature,
+)
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers import entity_platform
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import HusqvarnaConfigEntry
 from .const import INTEGRATION_TITLE
@@ -120,7 +118,6 @@ class AutomowerLawnMower(HusqvarnaAutomowerBleEntity, LawnMowerEntity):
         self._attr_activity = self._get_activity()
         self.async_write_ha_state()
 
-    @callback
     @override
     async def async_added_to_hass(self) -> None:
         """Handle when the entity is added to Home Assistant."""

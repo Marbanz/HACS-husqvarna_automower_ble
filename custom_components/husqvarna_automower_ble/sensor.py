@@ -1,13 +1,11 @@
 """Support for sensor entities."""
 
-from __future__ import annotations
-
-import logging
 from datetime import datetime
+import logging
 from typing import override
 
-from husqvarna_automower_ble.protocol import ModeOfOperation, MowerState, MowerActivity
 from husqvarna_automower_ble.error_codes import ErrorCodes
+from husqvarna_automower_ble.protocol import ModeOfOperation, MowerActivity, MowerState
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -155,13 +153,12 @@ class HusqvarnaAutomowerBleSensor(HusqvarnaAutomowerBleDescriptorEntity, SensorE
             return None
 
         value = self.coordinator.data[key]
-        if key == "mode" and value is not None:
-            value = value.name
-        elif key == "state" and value is not None:
-            value = value.name
-        elif key == "activity" and value is not None:
-            value = value.name
-        elif key == "error" and value is not None:
+        if (
+            (key == "mode" and value is not None)
+            or (key == "state" and value is not None)
+            or (key == "activity" and value is not None)
+            or (key == "error" and value is not None)
+        ):
             value = value.name
         elif key == "next_start_time" and value is not None:
             # Ensure value is a datetime object for TIMESTAMP device class

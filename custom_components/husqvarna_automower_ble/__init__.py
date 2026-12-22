@@ -1,13 +1,11 @@
 """The Husqvarna Autoconnect Bluetooth integration."""
 
-from __future__ import annotations
-
 import logging
 
-from husqvarna_automower_ble.mower import Mower
-from husqvarna_automower_ble.protocol import ResponseResult
 from bleak.exc import BleakError
 from bleak_retry_connector import close_stale_connections_by_address
+from husqvarna_automower_ble.mower import Mower
+from husqvarna_automower_ble.protocol import ResponseResult
 
 from homeassistant.components import bluetooth
 from homeassistant.components.bluetooth import BluetoothReachabilityIntent
@@ -16,7 +14,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 
-from .const import DOMAIN, CONF_ADDRESS, CONF_CLIENT_ID, CONF_PIN
+from .const import CONF_ADDRESS, CONF_CLIENT_ID, CONF_PIN, DOMAIN
 from .coordinator import HusqvarnaCoordinator
 
 LOGGER = logging.getLogger(__name__)
@@ -109,7 +107,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HusqvarnaConfigEntry) ->
     model = await mower.get_model()
     LOGGER.debug("Connected to Automower: %s", model)
 
-    coordinator = HusqvarnaCoordinator(hass, entry, mower, address, channel_id, model)  # type: ignore
+    coordinator = HusqvarnaCoordinator(hass, entry, mower, address, channel_id, model)
 
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator

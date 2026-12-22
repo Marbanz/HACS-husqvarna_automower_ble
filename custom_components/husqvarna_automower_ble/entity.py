@@ -1,6 +1,5 @@
 """Provides the HusqvarnaAutomowerBleEntity."""
 
-from __future__ import annotations
 from typing import override
 
 from homeassistant.helpers.device_registry import (
