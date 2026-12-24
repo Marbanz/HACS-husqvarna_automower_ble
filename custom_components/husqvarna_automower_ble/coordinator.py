@@ -36,7 +36,7 @@ class HusqvarnaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         mower: Mower,
         address: str,
         channel_id: str,
-        model: str,
+        model: str | None,
     ) -> None:
         """Initialize global data updater."""
         super().__init__(
